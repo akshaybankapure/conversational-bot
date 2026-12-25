@@ -31,16 +31,24 @@ Send a message to the bot within a session.
   "userId": "string",
   "role": "string",
   "message": "string",
-  "sessionId": "string"
+  "sessionId": "string",
+  "campaignId": "string (optional)"
 }
 ```
+
+`message` must be non-empty text and `sessionId` must come from `POST /session`, otherwise the response is a 400.
 
 **Response:**
 ```
 {
-  "reply": "string"
+  "reply": "string",
+  "semanticScore": 0.93
 }
 ```
+
+An exact FAQ match is answered first, then the closest FAQ found by semantic search. `semanticScore` is only present for a semantic match. If nothing matches, or the embedding service is unavailable, the reply is the campaign's opening script, or a general greeting when there is none.
+
+Semantic search needs a Hugging Face token in the `HF_API_TOKEN` environment variable. Without it, only exact matches and the fallback reply are used.
 
 ---
 
