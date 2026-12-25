@@ -1,4 +1,3 @@
-const fetch = require('node-fetch');
 const pseudoCampaigns = require('../faq/PseudoDb');
 
 // Helper: get embedding from HuggingFace Inference API (sentence-transformers/all-MiniLM-L6-v2)

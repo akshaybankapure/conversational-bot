@@ -17,8 +17,10 @@ A modular, secure, and high-performance conversational AI agent with strict role
 ```
 cd backend
 npm install
-node src/api/index.js
+npm start
 ```
+
+Requires Node.js 18 or newer. Run the backend tests with `npm test`.
 
 ### Frontend
 ```
