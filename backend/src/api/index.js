@@ -29,9 +29,14 @@ const sessionManager = new SessionManager();
 const llm = new LLMBase(); // Replace with actual implementation later
 const faqManager = new FAQManager();
 
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
 // Placeholder chat endpoint
 app.post('/chat', async (req, res) => {
-  const { userId, message, sessionId, campaignId } = req.body;
+  const { message, sessionId, campaignId } = req.body || {};
+  if (!isText(message)) {
+    return res.status(400).json({ error: 'Message must be non-empty text' });
+  }
   let session = sessionManager.getSession(sessionId);
   if (!session) {
     return res.status(400).json({ error: 'Invalid session' });
@@ -44,7 +49,13 @@ app.post('/chat', async (req, res) => {
     return res.json({ reply: faqMatch.answer });
   }
   // 2. Semantic search
-  const semanticResult = await semanticSearch.search(message, { tenantId, campaignId });
+  let semanticResult = null;
+  try {
+    semanticResult = await semanticSearch.search(message, { tenantId, campaignId });
+  } catch (err) {
+    // The embedding service is optional, so carry on to the fallback reply
+    console.warn(`Semantic search unavailable: ${err.message}`);
+  }
   if (semanticResult) {
     return res.json({ reply: semanticResult.answer, semanticScore: semanticResult.score });
   }
@@ -63,8 +74,6 @@ app.post('/session', (req, res) => {
 });
 
 // FAQ CRUD endpoints
-const isText = (value) => typeof value === 'string' && value.trim() !== '';
-
 app.post('/faq', (req, res) => {
   const { tenantId, roleId, campaignId, question, answer } = req.body || {};
   if (!tenantId || !roleId || !question || !answer) {
