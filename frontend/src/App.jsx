@@ -103,7 +103,8 @@ function App() {
 
   // Admin: delete FAQ
   const handleDeleteFaq = async (id) => {
-    await fetch(`http://localhost:3001/faq/${id}`, { method: 'DELETE' });
+    const params = new URLSearchParams({ tenantId });
+    await fetch(`http://localhost:3001/faq/${id}?${params.toString()}`, { method: 'DELETE' });
     fetchFaqs();
   };
 
