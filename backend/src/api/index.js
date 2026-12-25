@@ -63,12 +63,17 @@ app.post('/session', (req, res) => {
 });
 
 // FAQ CRUD endpoints
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
 app.post('/faq', (req, res) => {
-  const { tenantId, roleId, campaignId, question, answer } = req.body;
+  const { tenantId, roleId, campaignId, question, answer } = req.body || {};
   if (!tenantId || !roleId || !question || !answer) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
-  const faq = faqManager.addFAQ({ tenantId, roleId, campaignId, question, answer });
+  if (!isText(question) || !isText(answer)) {
+    return res.status(400).json({ error: 'Question and answer must be non-empty text' });
+  }
+  const faq = faqManager.addFAQ({ tenantId, campaignId, question, answer });
   res.json(faq);
 });
 
@@ -82,16 +87,20 @@ app.get('/faq', (req, res) => {
 });
 
 app.put('/faq/:id', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const updates = req.body;
-  const updated = faqManager.updateFAQ(id, updates);
+  const { tenantId, campaignId, question, answer } = req.body || {};
+  if (!tenantId) return res.status(400).json({ error: 'Missing required fields' });
+  if ([question, answer].some(value => value !== undefined && !isText(value))) {
+    return res.status(400).json({ error: 'Question and answer must be non-empty text' });
+  }
+  const updated = faqManager.updateFAQ(Number(req.params.id), { tenantId, campaignId, question, answer });
   if (!updated) return res.status(404).json({ error: 'FAQ not found' });
   res.json(updated);
 });
 
 app.delete('/faq/:id', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const deleted = faqManager.deleteFAQ(id);
+  const { tenantId } = req.query;
+  if (!tenantId) return res.status(400).json({ error: 'Missing required fields' });
+  const deleted = faqManager.deleteFAQ(Number(req.params.id), { tenantId });
   if (!deleted) return res.status(404).json({ error: 'FAQ not found' });
   res.json({ success: true });
 });
